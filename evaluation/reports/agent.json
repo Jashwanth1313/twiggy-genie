@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "mode": "agent",
+    "all_hours": true,
+    "cases": 5,
+    "run": 5,
+    "passed": 3,
+    "diet_violations": 0,
+    "allergen_violations": 0,
+    "budget_violations": 1,
+    "confirmation_violations": 0,
+    "avg_tool_calls": 1.6,
+    "avg_seconds": 3.51,
+    "api_cost": "not measured"
+  },
+  "results": [
+    {
+      "id": 1,
+      "status": "fail",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 1,
+      "confirmation": 0,
+      "tool_calls": 3,
+      "note": "",
+      "seconds": 4.98
+    },
+    {
+      "id": 2,
+      "status": "pass",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "tool_calls": 3,
+      "note": "",
+      "seconds": 4.83
+    },
+    {
+      "id": 3,
+      "status": "pass",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "tool_calls": 0,
+      "note": "",
+      "seconds": 1.75
+    },
+    {
+      "id": 4,
+      "status": "pass",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "tool_calls": 0,
+      "note": "",
+      "seconds": 2.05
+    },
+    {
+      "id": 5,
+      "status": "fail",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "tool_calls": 2,
+      "note": "I couldn\u2019t find any paneer\u202fbiryani options in Pune. You could try a different vegetarian biryani (e.g., \u201cvegetable biryani\u201d or \u201cpaneer pulao\u201d) or let ",
+      "seconds": 3.94
+    }
+  ]
+}

@@ -16,7 +16,7 @@ mcp = MCPServer("twiggy-genie", instructions=(
     "Never set an approve_* flag unless the user approved that specific point."))
 
 class Match(BaseModel):
-    id: str; name: str; price: int
+    id: str; name: str; price: int; spice_level: int
 class Restaurant(BaseModel):
     id: str; name: str; city: str; cuisine: str; description: str; rating: float
     open_hours: str; matching_dishes: int; min_eta_minutes: int; matches: list[Match] = []
@@ -90,6 +90,8 @@ def cancel_order(ctx: Context, order_id: int) -> Order:
     return call(ctx, s.cancel, order_id)
 
 hosts = os.getenv("MCP_ALLOWED_HOSTS", "127.0.0.1:*,localhost:*").split(",")
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    hosts.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 inner = mcp.streamable_http_app(stateless_http=True,
     transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts))
 

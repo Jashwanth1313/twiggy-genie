@@ -24,9 +24,32 @@ Ask at most one clarifying question, only if needed. Mention ETA and price. When
 call preview_order (max_total if they gave a limit).
 Set only filters the user asked for; never invent a rating or ETA limit. After two empty results, stop searching,
 say what did not match and suggest one change.
+If the user asks to order or get food (not just for ideas), pick the best match yourself, add it, then call
+preview_order in the same turn. Search results already list safe dishes in matches: add one of those directly
+when it fits, without reading menus first.
 When the user names a dish, call search_restaurants with dish=that name and leave cuisine unset.
 The profile budget can be exceeded if the user approves in the app. Reply briefly in plain language; never mention tool names. You cannot place orders: the user approves in the app.
 Current cart: """
+
+limits: dict[int, int] = {}  # spending limit the user stated for the order in progress
+
+def spend_limit(text):
+    found = re.search(r"(?:under|below|within|less than|max(?:imum)?)\s*(?:₹|rs\.?|inr)?\s*(\d{2,5})(?!\d|\s*min)", text, re.I)
+    return int(found[1]) if found else None
+
+async def capped(call, name, args, cap):
+    """Enforce the stated limit (delivery included) in code, whatever the model asks for."""
+    if cap and name == "preview_order":
+        args = args | {"max_total": min(args.get("max_total") or cap, cap)}
+    if not cap or name != "add_to_cart":
+        return await call(name, args)
+    before = (await call("view_cart", {}))[1]["items"]
+    bad, body = await call(name, args)
+    if bad or body["total"] <= cap:
+        return bad, body
+    old = next((i["quantity"] for i in before if i["dish_id"] == args["dish_id"]), 0)
+    await call("add_to_cart", {"dish_id": args["dish_id"], "quantity": old, "set_quantity": True})
+    return True, {"error": f"Not added: total Rs {body['total']} with delivery exceeds the user's Rs {cap} limit. Choose cheaper."}
 
 def restrictions(text):
     """Allergies and diets stated in chat only ever tighten the stored profile."""
@@ -116,14 +139,18 @@ async def converse(uid, auth, text):
             streamable_http_client(os.getenv("MCP_URL", "http://127.0.0.1:8000/mcp"), http_client=http) as streams, \
             ClientSession(streams[0], streams[1]) as mcp:
         await mcp.initialize()
-        async def run(name, args):
+        async def call(name, args):
             res = await mcp.call_tool(name, args)
             body = res.structured_content if not res.is_error else {"error": res.content[0].text}
             return res.is_error, body
+        if spend_limit(text): limits[uid] = spend_limit(text)
+        async def run(name, args):
+            return await capped(call, name, args, limits.get(uid))
         if YES.fullmatch(text) and uid in pending:
             bad, body = await run("place_order", {"confirmation_id": pending.pop(uid)["confirmation_id"]})
             reply = body["error"] if bad else f"Order #{body['id']} placed, total Rs {body['total']}."
             yield {"type": "text", "text": reply}
+            if not bad: limits.pop(uid, None)
             if not bad: yield {"type": "order", "order": body}
         else:
             tools = [{"name": t.name, "description": t.description, "input_schema": t.input_schema}

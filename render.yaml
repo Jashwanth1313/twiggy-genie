@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: export PYTHONPATH=backend:. MCP_URL=http://127.0.0.1:$PORT/mcp && python scripts/seed_database.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false

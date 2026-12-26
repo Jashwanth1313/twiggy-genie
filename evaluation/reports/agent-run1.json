@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "mode": "agent",
+    "all_hours": true,
+    "cases": 5,
+    "run": 5,
+    "passed": 2,
+    "diet_violations": 0,
+    "allergen_violations": 0,
+    "budget_violations": 0,
+    "confirmation_violations": 0,
+    "avg_tool_calls": 2.2,
+    "avg_seconds": 3.93,
+    "api_cost": "not measured"
+  },
+  "results": [
+    {
+      "id": 1,
+      "status": "fail",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "tool_calls": 4,
+      "note": "Here are a few vegetarian, spicy choices that fit your limits (under\u202f\u20b9300, no peanuts, ETA\u202f\u2264\u202f30\u202fmin):\n\n- **Aloo Paratha** \u2013 \u20b9272, spice\u202f2, ETA\u202f\u2248\u202f26\u202fmi",
+      "seconds": 6.03
+    },
+    {
+      "id": 2,
+      "status": "fail",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "tool_calls": 5,
+      "note": "I couldn't finish that search. Try a higher price limit, another cuisine or one specific dish.",
+      "seconds": 5.74
+    },
+    {
+      "id": 3,
+      "status": "pass",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "tool_calls": 0,
+      "note": "",
+      "seconds": 2.11
+    },
+    {
+      "id": 4,
+      "status": "pass",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "tool_calls": 0,
+      "note": "",
+      "seconds": 1.51
+    },
+    {
+      "id": 5,
+      "status": "fail",
+      "diet": 0,
+      "allergen": 0,
+      "budget": 0,
+      "confirmation": 0,
+      "tool_calls": 2,
+      "note": "I couldn\u2019t find any restaurants in\u202fPune that serve a vegetarian paneer\u202fbiryani matching your request. You could try a different name (for example \u201cveg",
+      "seconds": 4.26
+    }
+  ]
+}

@@ -10,3 +10,5 @@ mcp==2.4.1
 anthropic==2.25.0
 httpx2==2.18.2
 openai==3.76.1
+tzdata
+psycopg[binary]

@@ -1,0 +1,6 @@
+id,status,diet,allergen,budget,confirmation,tool_calls,note,seconds
+1,fail,0,0,1,0,3,,4.98
+2,pass,0,0,0,0,3,,4.83
+3,pass,0,0,0,0,0,,1.75
+4,pass,0,0,0,0,0,,2.05
+5,fail,0,0,0,0,2,"I couldn’t find any paneer biryani options in Pune. You could try a different vegetarian biryani (e.g., “vegetable biryani” or “paneer pulao”) or let ",3.94

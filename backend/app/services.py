@@ -55,7 +55,7 @@ def search(db, uid, city=None, cuisine=None, min_rating=None, vegetarian=None, b
         words = dish.lower().split() if dish else []
         dishes = [d for d in dishes if all(w in d["name"].lower() for w in words)]
         if dishes:
-            out.append(row(r) | {"matching_dishes": len(dishes), "matches": [{k: d[k] for k in ("id", "name", "price")} for d in dishes[:3]] if words else [], "min_eta_minutes": min(d["eta_minutes"] for d in dishes)})
+            out.append(row(r) | {"matching_dishes": len(dishes), "matches": [{k: d[k] for k in ("id", "name", "price", "spice_level")} for d in sorted(dishes, key=lambda d: (d["price"], d["id"]))[:3]], "min_eta_minutes": min(d["eta_minutes"] for d in dishes)})
         if len(out) >= limit: break
     return out
 

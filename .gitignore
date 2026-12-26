@@ -1,8 +1,7 @@
 .venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
 .env
 *.db
-*.sqlite*
-evaluation/reports/
+__pycache__/
+.pytest_cache/
+evaluation/reports/server.log
+*.zip
