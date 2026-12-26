@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<style>:root{color-scheme:light dark}body{font:15px system-ui;margin:0 auto;max-width:960px;padding:16px}h1{color:#e8590c}
+main{display:flex;gap:16px;flex-wrap:wrap}section{flex:2 1 320px}aside{flex:1 1 240px}input,select,button{font:inherit;padding:8px;margin:2px}
+.card{border:1px solid #8886;border-radius:10px;padding:10px;margin:8px 0;white-space:pre-wrap}small{opacity:.7;display:block}[hidden]{display:none}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.grid .card{margin:0}button{cursor:pointer;border-radius:8px;border:1px solid #e8590c}
+#browse{margin-bottom:16px}</style>
+<h1>Twiggy Genie</h1>
+<form id="auth"><input name="name" placeholder="Name (to register)"><input name="email" type="email" placeholder="Email" required>
+<input name="password" type="password" placeholder="Password (8+)" required><input name="address" placeholder="Address">
+<select name="city"><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select>
+<select name="diet"><option>veg<option>jain<option>eggetarian<option>nonveg</select>
+<input name="allergens" placeholder="Allergens, comma separated"><input name="budget" type="number" value="500">
+<button value="login">Log in</button><button value="register">Register</button></form>
+<main id="app" hidden><section><div id="browse"><h3>Browse menu</h3><form id="find"><input id="dish" placeholder="Dish name (optional)"><button>Show restaurants</button></form><div id="list" class="grid"></div></div>
+<h3>Or ask Genie</h3><div id="log"></div><form id="say"><input id="msg" placeholder="Something spicy under ₹300" size="32" required><button>Send</button></form></section>
+<aside><h3>Cart</h3><div id="cart" class="card"></div><div id="preview"></div><div id="orders"></div></aside></main>
+<script>
+const $=id=>document.getElementById(id);let token;
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent&&parent.append(e);return e};
+const api=async(path,body,method)=>{const r=await fetch('/api'+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json',...token&&{Authorization:'Bearer '+token}},body:body&&JSON.stringify(body)});
+const d=await r.json();if(!r.ok)throw Error(typeof d.detail=='string'?d.detail:'Check the form fields');return d};
+const lines=c=>c.items.length?[c.restaurant,...c.items.map(i=>`${i.quantity} × ${i.name} @ ₹${i.unit_price} = ₹${i.line_total}`),`Subtotal ₹${c.subtotal}`,`Delivery ₹${c.delivery_fee}`,`Total ₹${c.total}`,`ETA ${c.eta_minutes} min`].join('\n'):'Empty';
+const attempt=async fn=>{try{await fn()}catch(x){alert(x.message)}};
+const button=(text,parent,fn)=>{const b=el('button',text,parent);b.type='button';b.onclick=()=>attempt(fn);return b};
+const change=async(id,quantity,method)=>{await api('/cart/items/'+id,{quantity},method);$('preview').textContent='';await refresh()};
+const refresh=async()=>{const c=await api('/cart'),box=$('cart');box.textContent='';if(!c.items.length)return box.textContent='Empty';
+el('b',c.restaurant,box);for(const i of c.items){const row=el('div','',box);row.className='row';el('span',`${i.name} ₹${i.unit_price}`,row);const q=el('span','',row);
+button('−',q,()=>change(i.dish_id,i.quantity-1,'PUT'));el('span',` ${i.quantity} `,q);button('+',q,()=>change(i.dish_id,i.quantity+1,'PUT'))}
+el('div',`Subtotal ₹${c.subtotal} · Delivery ₹${c.delivery_fee}`,box);el('b',`Total ₹${c.total} · about ${c.eta_minutes} min`,box);el('br','',box);
+button('Checkout',box,async()=>showPreview(await api('/orders/preview',{})))};
+const showMenu=async r=>{const items=await api(`/restaurants/${r.id}/menu`),list=$('list');list.textContent='';button('← Back',list,find);
+for(const d of items){const card=el('div','',list);card.className='card';el('b',d.name,card);el('small',`₹${d.price} · spice ${d.spice_level}/5 · ${d.eta_minutes} min`,card);
+button('Add to cart',card,()=>change(d.id,1,'POST'))}};
+const find=async()=>{const dish=$('dish').value.trim(),found=await api('/restaurants?limit=50'+(dish?'&dish='+encodeURIComponent(dish):'')),list=$('list');list.textContent='';
+if(!found.length)el('div','No open restaurant has a matching dish for your diet.',list);
+for(const r of found){const card=el('div','',list);card.className='card';el('b',r.name,card);el('small',`${r.cuisine} · ★ ${r.rating}`,card);button('View menu',card,()=>showMenu(r))}};
+$('find').onsubmit=e=>{e.preventDefault();attempt(find)};
+$('auth').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.budget=+f.budget;f.allergens=f.allergens.split(',').map(s=>s.trim()).filter(Boolean);
+try{token=(await api('/auth/'+e.submitter.value,f)).token;$('auth').hidden=true;$('app').hidden=false;refresh();find()}catch(x){alert(x.message)}};
+function showPreview(p){const box=$('preview');box.textContent='';const card=el('div',lines(p)+'\nDeliver to '+p.address,box);card.className='card';
+el('button','Approve and place order',box).onclick=async()=>{
+if(p.over_budget&&!confirm('This is over your budget. Continue?'))return;if(p.needs_large_order_approval&&!confirm('This is over ₹2,000. Confirm again?'))return;
+try{track(await api('/orders',{confirmation_id:p.confirmation_id,approve_over_budget:p.over_budget,approve_large_order:p.needs_large_order_approval}))}catch(x){alert(x.message)}box.textContent='';refresh()}}
+function track(o){const card=el('div','',$('orders'));card.className='card';const s=el('div','',card),b=el('button','Cancel',card);
+const show=o=>{s.textContent=`Order #${o.id}: ${o.status}`;b.hidden=!['PLACED','ACCEPTED'].includes(o.status);if(['DELIVERED','CANCELLED'].includes(o.status))clearInterval(t)};
+const t=setInterval(async()=>show(await api('/orders/'+o.id)),5000);b.onclick=async()=>{try{show(await api(`/orders/${o.id}/cancel`,null,'POST'))}catch(x){alert(x.message)}};show(o)}
+$('say').onsubmit=async e=>{e.preventDefault();const text=$('msg').value;$('msg').value='';el('div','You: '+text,$('log')).className='card';
+const trace=el('div','',$('log')),out=el('div','',$('log'));out.className='card';
+const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({text})});
+const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const parts=buf.split('\n\n');buf=parts.pop();
+for(const part of parts){const ev=JSON.parse(part.slice(6));if(ev.type=='text')out.textContent+=ev.text;
+if(ev.type=='tool')el('small',`${ev.error?'✗':'✓'} ${ev.name} ${JSON.stringify(ev.args)} → ${JSON.stringify(ev.result).slice(0,160)}`,trace);
+if(ev.type=='preview')showPreview(ev.preview);if(ev.type=='order'){$('preview').textContent='';track(ev.order)}}}refresh()};
+</script>
